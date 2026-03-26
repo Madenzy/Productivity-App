@@ -4,6 +4,7 @@ from app import db
 from app.models import GymSession, HabitScore
 from datetime import date, timedelta
 from sqlalchemy import func
+from datetime import datetime
 
 gym_bp = Blueprint('gym', __name__)
 
@@ -47,7 +48,14 @@ def add():
         weight = float(request.form.get('weight', 0))
         unit = request.form.get('unit', 'kg')
         notes = request.form.get('notes', '').strip()
-        session_date = request.form.get('date', str(date.today()))
+        
+
+        date_str = request.form.get('date')
+
+        if date_str:
+            session_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+        else:
+            session_date = date.today()
 
         if exercise:
             session = GymSession(
