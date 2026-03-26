@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Log Interaction — GrowthOS{% endblock %}
+{% block page_title %}Log Interaction{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card">
+    <p class="form-desc">Every conversation counts. Log it, track it, grow from it.</p>
+
+    <form method="POST" class="styled-form">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>Person / Description</label>
+          <input type="text" name="person_name" placeholder="e.g. Guy at gym, Sarah from class..." required autofocus>
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" name="location" placeholder="e.g. Gym, College, Coffee shop..." required>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>Confidence Level: <span id="conf-val" class="accent-text">5</span>/10</label>
+          <input type="range" name="confidence" id="confidence-slider" min="1" max="10" value="5" class="range-input">
+          <div class="range-labels">
+            <span>Nervous</span><span>Neutral</span><span>Confident</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Outcome</label>
+          <div class="btn-group-select" id="outcome-group">
+            <input type="hidden" name="outcome" id="outcome-val" value="neutral">
+            <button type="button" class="outcome-opt" data-val="positive">✅ Positive</button>
+            <button type="button" class="outcome-opt active" data-val="neutral">➖ Neutral</button>
+            <button type="button" class="outcome-opt" data-val="negative">❌ Negative</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" name="date" value="{{ today }}" max="{{ today }}">
+      </div>
+
+      <div class="form-group">
+        <label>Notes <span class="optional">(optional)</span></label>
+        <textarea name="notes" placeholder="What went well? What could be better? Any lessons learned?" rows="4"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <a href="{{ url_for('social.index') }}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Log Interaction (+15 pts)</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const slider = document.getElementById('confidence-slider');
+  const confVal = document.getElementById('conf-val');
+  slider.addEventListener('input', () => confVal.textContent = slider.value);
+
+  document.querySelectorAll('.outcome-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.outcome-opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('outcome-val').value = btn.dataset.val;
+    });
+  });
+
+  // Set today's date
+  const dateInput = document.querySelector('input[name="date"]');
+  if (!dateInput.value) {
+    dateInput.value = new Date().toISOString().split('T')[0];
+  }
+</script>
+{% endblock %}

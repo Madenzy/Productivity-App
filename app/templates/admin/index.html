@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Admin — GrowthOS{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="admin-alert">
+  🛡️ Admin Panel — you have full control over this system
+</div>
+
+<!-- STATS -->
+<div class="stats-row mb-24">
+  <div class="stat-card">
+    <div class="stat-icon">👥</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ total_users }}</div>
+      <div class="stat-label">Total Users</div>
+    </div>
+  </div>
+  <div class="stat-card {% if pending_users > 0 %}stat-warning{% endif %}">
+    <div class="stat-icon">⏳</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ pending_users }}</div>
+      <div class="stat-label">Pending Approval</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🟢</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ active_today }}</div>
+      <div class="stat-label">Active Today</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🎯</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ total_missions }}</div>
+      <div class="stat-label">Total Missions</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🏋️</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ total_gym }}</div>
+      <div class="stat-label">Gym Sessions</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📚</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ total_books }}</div>
+      <div class="stat-label">Books Tracked</div>
+    </div>
+  </div>
+</div>
+
+<div class="two-col-layout">
+
+  <!-- ACTIVITY CHART -->
+  <section class="panel flex-2">
+    <div class="panel-header">
+      <h2 class="panel-title">Platform Activity (7 days)</h2>
+    </div>
+    <div class="chart-container">
+      <canvas id="activityChart"></canvas>
+    </div>
+  </section>
+
+  <!-- TOP USERS LEADERBOARD -->
+  <section class="panel flex-1">
+    <div class="panel-header">
+      <h2 class="panel-title">🏆 Leaderboard</h2>
+    </div>
+    {% for user, score in top_users %}
+    <div class="leaderboard-row">
+      <span class="lb-rank">{{ loop.index }}</span>
+      <div class="lb-user">
+        <div class="user-avatar-sm" style="background: {{ user.avatar_color }}">{{ user.username[0].upper() }}</div>
+        <span class="lb-name">{{ user.username }}</span>
+        {% if user.is_admin %}<span class="admin-badge">admin</span>{% endif %}
+      </div>
+      <span class="lb-score">{{ score }} pts</span>
+    </div>
+    {% endfor %}
+  </section>
+
+</div>
+
+<!-- RECENT USERS -->
+<section class="panel mt-24">
+  <div class="panel-header">
+    <h2 class="panel-title">Recent Users</h2>
+    <a href="{{ url_for('admin.users') }}" class="btn btn-sm btn-outline">Manage All</a>
+  </div>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Role</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in recent_users %}
+        <tr>
+          <td><strong>{{ user.username }}</strong></td>
+          <td>{{ user.email }}</td>
+          <td>
+            {% if user.is_approved or user.is_admin %}
+              <span class="status-dot active"></span> Approved
+            {% else %}
+              <span class="status-dot pending"></span> Pending
+            {% endif %}
+          </td>
+          <td>
+            {% if user.is_admin %}<span class="admin-badge">Admin</span>
+            {% else %}<span class="user-badge">User</span>{% endif %}
+          </td>
+          <td class="date-cell">{{ user.created_at.strftime('%b %d, %Y') }}</td>
+          <td class="actions-cell">
+            {% if not user.is_approved and not user.is_admin %}
+              <a href="{{ url_for('admin.approve_user', user_id=user.id) }}" class="btn btn-xs btn-success">Approve</a>
+              <a href="{{ url_for('admin.reject_user', user_id=user.id) }}" class="btn btn-xs btn-danger" onclick="return confirm('Reject and delete this user?')">Reject</a>
+            {% endif %}
+            {% if user.id != current_user.id %}
+              <a href="{{ url_for('admin.users') }}" class="btn btn-xs btn-outline">Manage</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  const actData = {{ activity | tojson }};
+  new Chart(document.getElementById('activityChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: actData.map(d => d.day),
+      datasets: [{
+        label: 'Active Users',
+        data: actData.map(d => d.count),
+        backgroundColor: 'rgba(71,196,255,0.7)',
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        backgroundColor: '#18181c', titleColor: '#47c4ff', bodyColor: '#f0f0f0',
+        borderColor: '#222228', borderWidth: 1
+      }},
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#666672' } },
+        y: { grid: { color: '#222228' }, ticks: { color: '#666672' }, beginAtZero: true, ticks: { stepSize: 1 } }
+      }
+    }
+  });
+</script>
+{% endblock %}

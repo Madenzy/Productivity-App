@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Gym Tracker — GrowthOS{% endblock %}
+{% block page_title %}Gym Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header-actions">
+  <a href="{{ url_for('gym.add') }}" class="btn btn-primary">+ Log Session</a>
+</div>
+
+<!-- STATS -->
+<div class="stats-row mb-24">
+  <div class="stat-card">
+    <div class="stat-icon">🏋️</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ total_sessions }}</div>
+      <div class="stat-label">Total Sessions</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📅</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ this_week }}</div>
+      <div class="stat-label">This Week</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">💪</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ exercises|length }}</div>
+      <div class="stat-label">Exercises Tracked</div>
+    </div>
+  </div>
+</div>
+
+<div class="two-col-layout">
+
+  <!-- SESSIONS LOG -->
+  <section class="panel flex-2">
+    <div class="panel-header">
+      <h2 class="panel-title">Session History</h2>
+    </div>
+
+    {% if sessions.items %}
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Exercise</th>
+            <th>Sets</th>
+            <th>Reps</th>
+            <th>Weight</th>
+            <th>Notes</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sessions.items %}
+          <tr>
+            <td>
+              <a href="{{ url_for('gym.exercise_history', exercise=s.exercise) }}" class="link-accent">
+                <strong>{{ s.exercise }}</strong>
+              </a>
+            </td>
+            <td>{{ s.sets }}</td>
+            <td>{{ s.reps }}</td>
+            <td><span class="weight-badge">{{ s.weight }} {{ s.unit }}</span></td>
+            <td class="notes-cell">{{ s.notes[:40] ~ '...' if s.notes and s.notes|length > 40 else s.notes or '—' }}</td>
+            <td class="date-cell">{{ s.date.strftime('%b %d, %Y') }}</td>
+            <td>
+              <a href="{{ url_for('gym.delete', id=s.id) }}" class="btn-icon-del" onclick="return confirm('Delete session?')">×</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if sessions.pages > 1 %}
+    <div class="pagination">
+      {% if sessions.has_prev %}
+        <a href="{{ url_for('gym.index', page=sessions.prev_num) }}" class="page-btn">← Prev</a>
+      {% endif %}
+      <span class="page-info">{{ sessions.page }} / {{ sessions.pages }}</span>
+      {% if sessions.has_next %}
+        <a href="{{ url_for('gym.index', page=sessions.next_num) }}" class="page-btn">Next →</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state large">
+      <p>No sessions logged yet. Get to work.</p>
+      <a href="{{ url_for('gym.add') }}" class="btn btn-primary mt-12">Log first session</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- EXERCISE LEADERBOARD -->
+  <section class="panel flex-1">
+    <div class="panel-header">
+      <h2 class="panel-title">Exercises</h2>
+    </div>
+    {% if exercises %}
+      {% for exercise, count, max_weight in exercises %}
+      <a href="{{ url_for('gym.exercise_history', exercise=exercise) }}" class="exercise-row">
+        <div class="exercise-info">
+          <span class="exercise-name">{{ exercise }}</span>
+          <span class="exercise-count">{{ count }} sessions</span>
+        </div>
+        <span class="weight-badge">{{ max_weight }} kg PR</span>
+      </a>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state"><p>No exercises yet.</p></div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Score & Habits — GrowthOS{% endblock %}
+{% block page_title %}Score & Habits{% endblock %}
+
+{% block content %}
+
+<!-- ALL TIME STATS -->
+<div class="stats-row mb-24">
+  <div class="stat-card stat-score">
+    <div class="stat-icon">⚡</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ all_time_score }}</div>
+      <div class="stat-label">All-Time Score</div>
+    </div>
+  </div>
+  <div class="stat-card stat-streak">
+    <div class="stat-icon">🔥</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ streak }}</div>
+      <div class="stat-label">Current Streak</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🎯</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ completion_rate }}%</div>
+      <div class="stat-label">Mission Completion</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🏆</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ best_day.score if best_day else 0 }}</div>
+      <div class="stat-label">Best Day Score</div>
+    </div>
+  </div>
+</div>
+
+<div class="two-col-layout">
+
+  <!-- 30 DAY CHART -->
+  <section class="panel flex-2">
+    <div class="panel-header">
+      <h2 class="panel-title">Last 30 Days</h2>
+    </div>
+    <div class="chart-container tall">
+      <canvas id="thirtyDayChart"></canvas>
+    </div>
+  </section>
+
+  <!-- WEEKLY BREAKDOWN -->
+  <section class="panel flex-1">
+    <div class="panel-header">
+      <h2 class="panel-title">Weekly Totals</h2>
+    </div>
+    <div class="weekly-bars">
+      {% set max_score = weekly_avgs | map(attribute='avg') | max %}
+      {% for week in weekly_avgs %}
+      <div class="weekly-bar-row">
+        <span class="weekly-label">{{ week.week }}</span>
+        <div class="weekly-bar-track">
+          <div class="weekly-bar-fill" style="width: {{ ((week.avg / max_score * 100) if max_score > 0 else 0) | round }}%"></div>
+        </div>
+        <span class="weekly-score">{{ week.avg }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="score-legend mt-24">
+      <h3 class="legend-title">How Scoring Works</h3>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#e8ff47"></span>
+        <span>Mission completed</span>
+        <span class="legend-pts">+5 to +20</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#47c4ff"></span>
+        <span>Social interaction</span>
+        <span class="legend-pts">+15</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#b47fff"></span>
+        <span>Gym session</span>
+        <span class="legend-pts">+10</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  const data30 = {{ scores_30 | tojson }};
+  new Chart(document.getElementById('thirtyDayChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: data30.map(d => d.date),
+      datasets: [{
+        data: data30.map(d => d.score),
+        backgroundColor: data30.map(d => d.score > 0 ? 'rgba(232,255,71,0.85)' : '#222228'),
+        borderRadius: 4,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        backgroundColor: '#18181c', titleColor: '#e8ff47', bodyColor: '#f0f0f0',
+        borderColor: '#222228', borderWidth: 1
+      }},
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#666672', maxRotation: 45, font: { size: 10 } } },
+        y: { grid: { color: '#222228' }, ticks: { color: '#666672' }, beginAtZero: true }
+      }
+    }
+  });
+</script>
+{% endblock %}

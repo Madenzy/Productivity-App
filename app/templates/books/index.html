@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Library — GrowthOS{% endblock %}
+{% block page_title %}Book Library{% endblock %}
+
+{% block content %}
+<div class="page-header-actions">
+  <a href="{{ url_for('books.add') }}" class="btn btn-primary">+ Add Book</a>
+</div>
+
+<!-- STATS -->
+<div class="stats-row mb-24">
+  <div class="stat-card">
+    <div class="stat-icon">📚</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ total }}</div>
+      <div class="stat-label">Total Books</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📖</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ reading }}</div>
+      <div class="stat-label">Reading Now</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ completed }}</div>
+      <div class="stat-label">Completed</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">💡</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ total_notes }}</div>
+      <div class="stat-label">Total Notes</div>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS FILTER TABS -->
+<div class="tab-row mb-24">
+  <a href="{{ url_for('books.index', status='all') }}" class="tab-btn {% if status_filter == 'all' %}active{% endif %}">All</a>
+  <a href="{{ url_for('books.index', status='reading') }}" class="tab-btn {% if status_filter == 'reading' %}active{% endif %}">📖 Reading</a>
+  <a href="{{ url_for('books.index', status='completed') }}" class="tab-btn {% if status_filter == 'completed' %}active{% endif %}">✅ Completed</a>
+  <a href="{{ url_for('books.index', status='paused') }}" class="tab-btn {% if status_filter == 'paused' %}active{% endif %}">⏸ Paused</a>
+  <a href="{{ url_for('books.index', status='want_to_read') }}" class="tab-btn {% if status_filter == 'want_to_read' %}active{% endif %}">🎯 Want to Read</a>
+</div>
+
+<!-- BOOK GRID -->
+{% if books %}
+<div class="book-grid">
+  {% for book in books %}
+  <a href="{{ url_for('books.detail', id=book.id) }}" class="book-card">
+    <div class="book-cover" style="background: {{ book.cover_color }}">
+      <span class="book-cover-title">{{ book.title }}</span>
+    </div>
+    <div class="book-card-info">
+      <div class="book-card-title">{{ book.title }}</div>
+      <div class="book-card-author">{{ book.author }}</div>
+      <div class="book-status-row">
+        <span class="status-badge status-{{ book.status }}">{{ book.status.replace('_', ' ') }}</span>
+        {% if book.status == 'reading' %}
+          <span class="book-pct">{{ book.progress_percent() }}%</span>
+        {% endif %}
+      </div>
+      {% if book.status in ['reading', 'completed', 'paused'] %}
+      <div class="progress-bar-mini mt-8">
+        <div class="progress-fill" style="width: {{ book.progress_percent() }}%"></div>
+      </div>
+      <div class="book-pages">p.{{ book.current_page }} / {{ book.total_pages }}</div>
+      {% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state large">
+  <p>No books here yet. Start reading.</p>
+  <a href="{{ url_for('books.add') }}" class="btn btn-primary mt-12">Add your first book</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ exercise }} History — GrowthOS{% endblock %}
+{% block page_title %}{{ exercise }}{% endblock %}
+
+{% block content %}
+<div class="page-header-actions">
+  <a href="{{ url_for('gym.index') }}" class="btn btn-outline">← Back</a>
+  <a href="{{ url_for('gym.add') }}" class="btn btn-primary">+ Log Session</a>
+</div>
+
+{% if history %}
+<div class="two-col-layout">
+
+  <section class="panel flex-2">
+    <div class="panel-header">
+      <h2 class="panel-title">Progress Chart</h2>
+    </div>
+    <div class="chart-container">
+      <canvas id="progressChart"></canvas>
+    </div>
+  </section>
+
+  <section class="panel flex-1">
+    <div class="panel-header">
+      <h2 class="panel-title">All Sessions</h2>
+    </div>
+    <div class="history-list">
+      {% for s in history | reverse %}
+      <div class="history-item">
+        <div class="history-date">{{ s.date.strftime('%b %d, %Y') }}</div>
+        <div class="history-detail">
+          <span class="weight-badge">{{ s.weight }} {{ s.unit }}</span>
+          <span class="history-sets">{{ s.sets }}×{{ s.reps }}</span>
+        </div>
+        {% if s.notes %}<p class="history-notes">{{ s.notes }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+</div>
+{% else %}
+<div class="empty-state large">
+  <p>No history for {{ exercise }} yet.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  const chartData = {{ chart_data | tojson }};
+  if (chartData.length) {
+    new Chart(document.getElementById('progressChart').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: chartData.map(d => d.date),
+        datasets: [{
+          label: 'Weight (kg)',
+          data: chartData.map(d => d.weight),
+          borderColor: '#e8ff47',
+          backgroundColor: 'rgba(232,255,71,0.08)',
+          tension: 0.3,
+          fill: true,
+          pointBackgroundColor: '#e8ff47',
+          pointRadius: 5
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: {
+          backgroundColor: '#18181c', titleColor: '#e8ff47', bodyColor: '#f0f0f0',
+          borderColor: '#222228', borderWidth: 1
+        }},
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#666672' } },
+          y: { grid: { color: '#222228' }, ticks: { color: '#666672' } }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

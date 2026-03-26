@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} — GrowthOS{% endblock %}
+{% block page_title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+<div class="book-detail-layout">
+
+  <!-- LEFT: BOOK INFO + PROGRESS -->
+  <div class="book-detail-left">
+
+    <div class="book-hero">
+      <div class="book-hero-cover" style="background: {{ book.cover_color }}">
+        <span>{{ book.title }}</span>
+      </div>
+      <div class="book-hero-info">
+        <h2 class="book-hero-title">{{ book.title }}</h2>
+        <p class="book-hero-author">by {{ book.author }}</p>
+        <span class="status-badge status-{{ book.status }}">{{ book.status.replace('_', ' ') }}</span>
+
+        <div class="book-progress-section">
+          <div class="progress-row">
+            <span>Progress</span>
+            <span class="accent-text">{{ book.progress_percent() }}%</span>
+          </div>
+          <div class="progress-bar-large">
+            <div class="progress-fill" style="width: {{ book.progress_percent() }}%"></div>
+          </div>
+          <div class="progress-pages">Page {{ book.current_page }} of {{ book.total_pages }}</div>
+        </div>
+
+        {% if book.started_at %}<p class="book-meta">Started: {{ book.started_at.strftime('%b %d, %Y') }}</p>{% endif %}
+        {% if book.finished_at %}<p class="book-meta">Finished: {{ book.finished_at.strftime('%b %d, %Y') }}</p>{% endif %}
+      </div>
+    </div>
+
+    <!-- UPDATE PROGRESS FORM -->
+    <section class="panel mt-16">
+      <div class="panel-header">
+        <h2 class="panel-title">Update Progress</h2>
+      </div>
+      <form method="POST" action="{{ url_for('books.update_progress', id=book.id) }}" class="inline-form">
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Current Page</label>
+            <input type="number" name="current_page" value="{{ book.current_page }}" min="0" max="{{ book.total_pages }}" required>
+          </div>
+          <div class="form-group flex-1">
+            <label>Status</label>
+            <select name="status" class="form-select">
+              <option value="reading" {% if book.status == 'reading' %}selected{% endif %}>📖 Reading</option>
+              <option value="completed" {% if book.status == 'completed' %}selected{% endif %}>✅ Completed</option>
+              <option value="paused" {% if book.status == 'paused' %}selected{% endif %}>⏸ Paused</option>
+              <option value="want_to_read" {% if book.status == 'want_to_read' %}selected{% endif %}>🎯 Want to Read</option>
+            </select>
+          </div>
+          <div class="form-group align-end">
+            <button type="submit" class="btn btn-primary">Update</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <div class="book-actions mt-12">
+      <a href="{{ url_for('books.index') }}" class="btn btn-outline">← Library</a>
+      <a href="{{ url_for('books.delete', id=book.id) }}" class="btn btn-danger" onclick="return confirm('Remove this book from your library?')">Delete Book</a>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: NOTES -->
+  <div class="book-detail-right">
+
+    <!-- ADD NOTE FORM -->
+    <section class="panel mb-16">
+      <div class="panel-header">
+        <h2 class="panel-title">Add Note / Insight</h2>
+      </div>
+      <form method="POST" action="{{ url_for('books.add_note', id=book.id) }}" class="styled-form compact">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Note Type</label>
+            <select name="note_type" class="form-select">
+              <option value="insight">💡 Insight</option>
+              <option value="quote">💬 Quote</option>
+              <option value="question">❓ Question</option>
+              <option value="summary">📝 Summary</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Page Number <span class="optional">(optional)</span></label>
+            <input type="number" name="page_number" placeholder="e.g. 42" min="1" max="{{ book.total_pages }}">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>What did you learn?</label>
+          <textarea name="content" placeholder="Write your insight, quote, or thought here..." rows="3" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Save Note</button>
+      </form>
+    </section>
+
+    <!-- NOTES LIST -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Notes & Insights
+          <span class="badge badge-default">{{ notes | length }}</span>
+        </h2>
+      </div>
+
+      {% if notes %}
+        {% for note in notes %}
+        <div class="note-card note-{{ note.note_type }}">
+          <div class="note-header">
+            <span class="note-type-badge">
+              {% if note.note_type == 'insight' %}💡{% elif note.note_type == 'quote' %}💬{% elif note.note_type == 'question' %}❓{% else %}📝{% endif %}
+              {{ note.note_type.title() }}
+            </span>
+            {% if note.page_number %}
+              <span class="note-page">p.{{ note.page_number }}</span>
+            {% endif %}
+            <span class="note-date">{{ note.created_at.strftime('%b %d') }}</span>
+            <a href="{{ url_for('books.delete_note', note_id=note.id) }}" class="btn-icon-del ml-auto" onclick="return confirm('Delete this note?')">×</a>
+          </div>
+          <p class="note-content">{{ note.content }}</p>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <p>No notes yet. Start capturing insights as you read.</p>
+        </div>
+      {% endif %}
+    </section>
+
+  </div>
+
+</div>
+{% endblock %}

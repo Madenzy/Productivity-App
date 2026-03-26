@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Manage Users — GrowthOS{% endblock %}
+{% block page_title %}Manage Users{% endblock %}
+
+{% block content %}
+
+<div class="page-header-actions mb-24">
+  <a href="{{ url_for('admin.index') }}" class="btn btn-outline">← Admin Dashboard</a>
+</div>
+
+<!-- PENDING APPROVALS -->
+{% set pending = users | selectattr('is_approved', 'false') | selectattr('is_admin', 'false') | list %}
+{% if pending %}
+<section class="panel mb-24 panel-warning">
+  <div class="panel-header">
+    <h2 class="panel-title">⏳ Pending Approval <span class="badge badge-warning">{{ pending | length }}</span></h2>
+  </div>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr><th>Username</th><th>Email</th><th>Joined</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for user in pending %}
+        <tr class="row-pending">
+          <td><strong>{{ user.username }}</strong></td>
+          <td>{{ user.email }}</td>
+          <td class="date-cell">{{ user.created_at.strftime('%b %d, %Y %H:%M') }}</td>
+          <td class="actions-cell">
+            <a href="{{ url_for('admin.approve_user', user_id=user.id) }}" class="btn btn-sm btn-success">✓ Approve</a>
+            <a href="{{ url_for('admin.reject_user', user_id=user.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Permanently delete this user?')">✕ Reject</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<!-- ALL USERS -->
+<section class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">All Users</h2>
+    <span class="badge badge-default">{{ users | length }}</span>
+  </div>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Role</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr {% if not user.is_approved and not user.is_admin %}class="row-pending"{% endif %}>
+          <td class="muted">{{ user.id }}</td>
+          <td>
+            <div class="user-cell">
+              <div class="user-avatar-sm" style="background: {{ user.avatar_color }}">{{ user.username[0].upper() }}</div>
+              <strong>{{ user.username }}</strong>
+              {% if user.id == current_user.id %}<span class="self-badge">you</span>{% endif %}
+            </div>
+          </td>
+          <td>{{ user.email }}</td>
+          <td>
+            {% if user.is_approved or user.is_admin %}
+              <span class="status-dot active"></span><span class="text-success">Approved</span>
+            {% else %}
+              <span class="status-dot pending"></span><span class="text-warning">Pending</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if user.is_admin %}
+              <span class="admin-badge">👑 Admin</span>
+            {% else %}
+              <span class="user-badge">User</span>
+            {% endif %}
+          </td>
+          <td class="date-cell">{{ user.created_at.strftime('%b %d, %Y') }}</td>
+          <td class="actions-cell">
+            {% if not user.is_approved and not user.is_admin %}
+              <a href="{{ url_for('admin.approve_user', user_id=user.id) }}" class="btn btn-xs btn-success">Approve</a>
+            {% endif %}
+            {% if user.id != current_user.id %}
+              <a href="{{ url_for('admin.toggle_admin', user_id=user.id) }}"
+                 class="btn btn-xs btn-outline"
+                 onclick="return confirm('{{ 'Remove admin from' if user.is_admin else 'Make admin' }} {{ user.username }}?')">
+                {{ 'Remove Admin' if user.is_admin else 'Make Admin' }}
+              </a>
+              <a href="{{ url_for('admin.delete_user', user_id=user.id) }}"
+                 class="btn btn-xs btn-danger"
+                 onclick="return confirm('Permanently delete {{ user.username }} and all their data?')">Delete</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}

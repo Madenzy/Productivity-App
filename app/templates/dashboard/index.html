@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — GrowthOS{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+
+  <!-- TOP STATS ROW -->
+  <div class="stats-row">
+    <div class="stat-card stat-score">
+      <div class="stat-icon">⚡</div>
+      <div class="stat-body">
+        <div class="stat-value">{{ today_score }}</div>
+        <div class="stat-label">Today's Score</div>
+      </div>
+    </div>
+    <div class="stat-card stat-streak">
+      <div class="stat-icon">🔥</div>
+      <div class="stat-body">
+        <div class="stat-value">{{ streak }}</div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-body">
+        <div class="stat-value">{{ total_social }}</div>
+        <div class="stat-label">Social Logs</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🏋️</div>
+      <div class="stat-body">
+        <div class="stat-value">{{ total_gym }}</div>
+        <div class="stat-label">Gym Sessions</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📚</div>
+      <div class="stat-body">
+        <div class="stat-value">{{ total_books_done }}</div>
+        <div class="stat-label">Books Finished</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="dashboard-main">
+
+    <!-- MISSIONS PANEL -->
+    <section class="panel missions-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Today's Missions
+          <span class="badge {% if missions_done == missions_total and missions_total > 0 %}badge-success{% else %}badge-default{% endif %}">
+            {{ missions_done }}/{{ missions_total }}
+          </span>
+        </h2>
+        <button class="btn btn-sm btn-outline" onclick="toggleAddMission()">+ Add</button>
+      </div>
+
+      <!-- Add Mission Form (hidden by default) -->
+      <div id="add-mission-form" class="add-form hidden">
+        <form method="POST" action="{{ url_for('dashboard.add_mission') }}">
+          <div class="form-row">
+            <input type="text" name="title" placeholder="Mission description..." required class="form-input flex-1">
+            <select name="category" class="form-select">
+              <option value="general">General</option>
+              <option value="social">Social</option>
+              <option value="gym">Gym</option>
+              <option value="health">Health</option>
+              <option value="work">Work</option>
+            </select>
+            <select name="points" class="form-select">
+              <option value="5">+5 pts</option>
+              <option value="10">+10 pts</option>
+              <option value="15">+15 pts</option>
+              <option value="20">+20 pts</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Add</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Missions List -->
+      <div class="missions-list">
+        {% if missions %}
+          {% for mission in missions %}
+          <div class="mission-item {% if mission.completed %}completed{% endif %}">
+            <div class="mission-left">
+              {% if not mission.completed %}
+              <a href="{{ url_for('dashboard.complete_mission', id=mission.id) }}" class="mission-check">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/></svg>
+              </a>
+              {% else %}
+              <span class="mission-check done">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </span>
+              {% endif %}
+              <div>
+                <span class="mission-title">{{ mission.title }}</span>
+                <span class="mission-cat cat-{{ mission.category }}">{{ mission.category }}</span>
+              </div>
+            </div>
+            <div class="mission-right">
+              <span class="mission-pts">+{{ mission.points }}</span>
+              <a href="{{ url_for('dashboard.delete_mission', id=mission.id) }}" class="mission-del" onclick="return confirm('Remove this mission?')">×</a>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <p>No missions today. Add one above.</p>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- WEEKLY CHART -->
+    <section class="panel chart-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Weekly Performance</h2>
+      </div>
+      <div class="chart-container">
+        <canvas id="weeklyChart"></canvas>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- SIDEBAR PANELS -->
+  <div class="dashboard-side">
+
+    <!-- RECENT SOCIAL -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Recent Social</h2>
+        <a href="{{ url_for('social.add') }}" class="btn btn-sm btn-outline">+ Log</a>
+      </div>
+      {% if recent_social %}
+        {% for log in recent_social %}
+        <div class="mini-log">
+          <div class="mini-log-info">
+            <span class="mini-name">{{ log.person_name }}</span>
+            <span class="mini-loc">{{ log.location }}</span>
+          </div>
+          <div class="confidence-badge conf-{{ log.confidence }}">{{ log.confidence }}/10</div>
+        </div>
+        {% endfor %}
+        <a href="{{ url_for('social.index') }}" class="view-all">View all →</a>
+      {% else %}
+        <div class="empty-state"><p>No social logs yet.</p></div>
+      {% endif %}
+    </section>
+
+    <!-- RECENT GYM -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Recent Gym</h2>
+        <a href="{{ url_for('gym.add') }}" class="btn btn-sm btn-outline">+ Log</a>
+      </div>
+      {% if recent_gym %}
+        {% for session in recent_gym %}
+        <div class="mini-log">
+          <div class="mini-log-info">
+            <span class="mini-name">{{ session.exercise }}</span>
+            <span class="mini-loc">{{ session.sets }}×{{ session.reps }} @ {{ session.weight }}{{ session.unit }}</span>
+          </div>
+          <span class="mini-date">{{ session.date.strftime('%b %d') }}</span>
+        </div>
+        {% endfor %}
+        <a href="{{ url_for('gym.index') }}" class="view-all">View all →</a>
+      {% else %}
+        <div class="empty-state"><p>No gym sessions yet.</p></div>
+      {% endif %}
+    </section>
+
+    <!-- ACTIVE BOOKS -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Reading Now</h2>
+        <a href="{{ url_for('books.add') }}" class="btn btn-sm btn-outline">+ Add</a>
+      </div>
+      {% if active_books %}
+        {% for book in active_books %}
+        <a href="{{ url_for('books.detail', id=book.id) }}" class="book-mini">
+          <div class="book-mini-spine" style="background: {{ book.cover_color }}"></div>
+          <div class="book-mini-info">
+            <span class="book-mini-title">{{ book.title }}</span>
+            <span class="book-mini-author">{{ book.author }}</span>
+            <div class="progress-bar-mini">
+              <div class="progress-fill" style="width: {{ book.progress_percent() }}%"></div>
+            </div>
+            <span class="progress-pct">{{ book.progress_percent() }}% · p.{{ book.current_page }}/{{ book.total_pages }}</span>
+          </div>
+        </a>
+        {% endfor %}
+        <a href="{{ url_for('books.index') }}" class="view-all">View library →</a>
+      {% else %}
+        <div class="empty-state"><p>No books in progress.</p></div>
+      {% endif %}
+    </section>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  const weeklyData = {{ weekly_scores | tojson }};
+
+  const ctx = document.getElementById('weeklyChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: weeklyData.map(d => d.day),
+      datasets: [{
+        data: weeklyData.map(d => d.score),
+        backgroundColor: weeklyData.map(d => d.score > 0 ? '#e8ff47' : '#222228'),
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        backgroundColor: '#18181c',
+        titleColor: '#e8ff47',
+        bodyColor: '#f0f0f0',
+        borderColor: '#222228',
+        borderWidth: 1
+      }},
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#666672' } },
+        y: { grid: { color: '#222228' }, ticks: { color: '#666672' }, beginAtZero: true }
+      }
+    }
+  });
+
+  function toggleAddMission() {
+    document.getElementById('add-mission-form').classList.toggle('hidden');
+  }
+</script>
+{% endblock %}

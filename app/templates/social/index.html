@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Social Tracker — GrowthOS{% endblock %}
+{% block page_title %}Social Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header-actions">
+  <a href="{{ url_for('social.add') }}" class="btn btn-primary">+ Log Interaction</a>
+</div>
+
+<!-- STATS -->
+<div class="stats-row mb-24">
+  <div class="stat-card">
+    <div class="stat-icon">🗣️</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ total }}</div>
+      <div class="stat-label">Total Interactions</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📅</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ this_week }}</div>
+      <div class="stat-label">This Week</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">💪</div>
+    <div class="stat-body">
+      <div class="stat-value">{{ avg_confidence }}</div>
+      <div class="stat-label">Avg Confidence</div>
+    </div>
+  </div>
+</div>
+
+<div class="two-col-layout">
+  <!-- LOGS TABLE -->
+  <section class="panel flex-2">
+    <div class="panel-header">
+      <h2 class="panel-title">Interaction Log</h2>
+    </div>
+
+    {% if logs.items %}
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Person</th>
+            <th>Location</th>
+            <th>Confidence</th>
+            <th>Outcome</th>
+            <th>Notes</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs.items %}
+          <tr>
+            <td><strong>{{ log.person_name }}</strong></td>
+            <td><span class="tag">{{ log.location }}</span></td>
+            <td>
+              <div class="conf-bar">
+                <div class="conf-fill" style="width: {{ log.confidence * 10 }}%"></div>
+                <span>{{ log.confidence }}/10</span>
+              </div>
+            </td>
+            <td><span class="outcome-badge outcome-{{ log.outcome }}">{{ log.outcome }}</span></td>
+            <td class="notes-cell">{{ log.notes[:60] ~ '...' if log.notes and log.notes|length > 60 else log.notes or '—' }}</td>
+            <td class="date-cell">{{ log.date.strftime('%b %d, %Y') }}</td>
+            <td>
+              <a href="{{ url_for('social.delete', id=log.id) }}" class="btn-icon-del" onclick="return confirm('Delete this log?')">×</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINATION -->
+    {% if logs.pages > 1 %}
+    <div class="pagination">
+      {% if logs.has_prev %}
+        <a href="{{ url_for('social.index', page=logs.prev_num) }}" class="page-btn">← Prev</a>
+      {% endif %}
+      <span class="page-info">{{ logs.page }} / {{ logs.pages }}</span>
+      {% if logs.has_next %}
+        <a href="{{ url_for('social.index', page=logs.next_num) }}" class="page-btn">Next →</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state large">
+      <p>No social logs yet.</p>
+      <a href="{{ url_for('social.add') }}" class="btn btn-primary mt-12">Log your first interaction</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- CHART + LOCATIONS -->
+  <div class="flex-1">
+    <section class="panel mb-16">
+      <div class="panel-header">
+        <h2 class="panel-title">Confidence Trend</h2>
+      </div>
+      <div class="chart-container short">
+        <canvas id="confidenceChart"></canvas>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Top Locations</h2>
+      </div>
+      {% for loc, count in locations %}
+      <div class="location-row">
+        <span class="location-name">{{ loc }}</span>
+        <span class="location-count">{{ count }}</span>
+      </div>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  const trendData = {{ confidence_trend | tojson }};
+  if (trendData.length) {
+    new Chart(document.getElementById('confidenceChart').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: trendData.map(d => d.date),
+        datasets: [{
+          data: trendData.map(d => d.confidence),
+          borderColor: '#e8ff47',
+          backgroundColor: 'rgba(232,255,71,0.08)',
+          tension: 0.4,
+          fill: true,
+          pointBackgroundColor: '#e8ff47',
+          pointRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#666672', maxRotation: 0 } },
+          y: { min: 0, max: 10, grid: { color: '#222228' }, ticks: { color: '#666672' } }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}
