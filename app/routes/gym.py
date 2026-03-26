@@ -4,7 +4,7 @@ from app import db
 from app.models import GymSession, HabitScore
 from datetime import date, timedelta
 from sqlalchemy import func
-from datetime import datetime
+
 
 gym_bp = Blueprint('gym', __name__)
 
@@ -75,10 +75,18 @@ def add():
             return redirect(url_for('gym.index'))
 
     # Get last session suggestion per exercise
-    last_sessions = db.session.query(
-        GymSession.exercise,
-        func.max(GymSession.weight).label('last_weight')
+    raw_sessions = db.session.query(
+    GymSession.exercise,
+    func.max(GymSession.weight).label('last_weight')
     ).filter_by(user_id=current_user.id).group_by(GymSession.exercise).all()
+
+    last_sessions = [
+        {
+            "exercise": row.exercise,
+            "last_weight": float(row.last_weight) if row.last_weight else 0
+        }
+        for row in raw_sessions
+    ]
 
     return render_template('gym/add.html', last_sessions=last_sessions)
 
