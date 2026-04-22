@@ -1,7 +1,8 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, send_from_directory
 from flask_login import login_user, logout_user, login_required, current_user
 from app import db
 from app.models import User
+import os
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -89,6 +90,12 @@ def logout():
     logout_user()
     flash('Logged out successfully.', 'success')
     return redirect(url_for('auth.login'))
+
+
+@auth_bp.route('/terms-of-use/<path:filename>')
+def terms_verification(filename):
+    verification_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'static', 'verification')
+    return send_from_directory(verification_dir, filename)
 
 
 @auth_bp.route('/privacy-policy')
