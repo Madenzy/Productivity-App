@@ -32,7 +32,16 @@
   <p class="auth-footer">
     {% block auth_footer %}{% endblock %}
   </p>
+
+  <div class="auth-links">
+    <a href="{{ url_for('auth.privacy_policy') }}">Privacy Policy</a>
+    <span class="separator">•</span>
+    <a href="{{ url_for('auth.terms_of_use') }}">Terms of Use</a>
+    <span class="separator">•</span>
+    <a href="{{ url_for('auth.contact_us') }}">Contact Us</a>
+  </div>
 </div>
 
 </body>
 </html>
+

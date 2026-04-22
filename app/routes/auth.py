@@ -89,3 +89,18 @@ def logout():
     logout_user()
     flash('Logged out successfully.', 'success')
     return redirect(url_for('auth.login'))
+
+
+@auth_bp.route('/privacy-policy')
+def privacy_policy():
+    return render_template('privacy_policy.html')
+
+
+@auth_bp.route('/terms-of-use')
+def terms_of_use():
+    return render_template('terms_of_use.html')
+
+
+@auth_bp.route('/contact-us')
+def contact_us():
+    return render_template('contact_us.html')
