@@ -146,6 +146,13 @@ input, select, textarea, button { font-family: inherit; font-size: 14px; }
 
 .nav-item:hover .nav-tooltip { opacity: 1; }
 
+.nav-divider {
+  width: 28px;
+  height: 1px;
+  background: var(--border);
+  margin: 6px auto;
+}
+
 .sidebar-bottom {
   display: flex;
   flex-direction: column;

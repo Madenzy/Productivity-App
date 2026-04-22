@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terms of Use � GrowthOS</title>
+  <title>Terms of Use — GrowthOS</title>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -37,7 +37,6 @@
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
-    /* -- NOISE GRAIN OVERLAY -- */
     body::before {
       content: '';
       position: fixed;
@@ -48,7 +47,7 @@
       opacity: 0.6;
     }
 
-    /* -- HEADER -- */
+    /* ── HEADER ── */
     .site-header {
       position: sticky;
       top: 0;
@@ -68,12 +67,36 @@
       font-size: 26px;
       letter-spacing: 3px;
       color: var(--text);
-      display: flex;
-      align-items: baseline;
-      gap: 0;
     }
 
     .logo span { color: var(--accent); }
+
+    .header-legal-nav {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .legal-nav-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border2);
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.5px;
+      transition: all 0.15s;
+    }
+
+    .legal-nav-link:hover { color: var(--text); border-color: var(--border2); text-decoration: none; }
+
+    .legal-nav-link.current {
+      background: var(--accent);
+      color: #000;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
 
     .header-badge {
       font-family: 'JetBrains Mono', monospace;
@@ -85,7 +108,7 @@
       letter-spacing: 0.5px;
     }
 
-    /* -- HERO -- */
+    /* ── HERO ── */
     .hero {
       position: relative;
       z-index: 1;
@@ -127,7 +150,33 @@
       font-style: normal;
     }
 
-    /* -- DIVIDER LINE -- */
+    .hero-meta {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .meta-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text2);
+    }
+
+    /* ── DIVIDER ── */
     .divider {
       max-width: 860px;
       margin: 0 auto;
@@ -137,137 +186,472 @@
       z-index: 1;
     }
 
-    /* -- LAYOUT -- */
+    /* ── LAYOUT ── */
     .layout {
       position: relative;
       z-index: 1;
       max-width: 860px;
       margin: 0 auto;
       padding: 60px 40px 100px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 60px;
+      align-items: flex-start;
     }
 
-    /* -- CONTENT -- */
-    .content h2 {
-      font-size: 20px;
-      font-weight: 600;
+    /* ── TOC ── */
+    .toc {
+      position: sticky;
+      top: 80px;
+    }
+
+    .toc-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      border-radius: 5px;
+      border-left: 2px solid transparent;
+      transition: all 0.15s;
+      line-height: 1.4;
+    }
+
+    .toc-list a:hover {
       color: var(--text);
-      margin-top: 32px;
-      margin-bottom: 16px;
+      border-left-color: var(--accent);
+      background: var(--accent-dim);
+      text-decoration: none;
     }
 
-    .content p {
-      margin-bottom: 16px;
-      color: var(--text);
+    .toc-list a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-dim);
     }
 
-    .content ul {
-      margin-left: 24px;
-      margin-bottom: 16px;
+    /* ── CONTENT ── */
+    .content { min-width: 0; }
+
+    .section {
+      margin-bottom: 56px;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUp 0.5s ease forwards;
     }
 
-    .content li {
+    .section:nth-child(1)  { animation-delay: 0.05s; }
+    .section:nth-child(2)  { animation-delay: 0.10s; }
+    .section:nth-child(3)  { animation-delay: 0.15s; }
+    .section:nth-child(4)  { animation-delay: 0.20s; }
+    .section:nth-child(5)  { animation-delay: 0.25s; }
+    .section:nth-child(6)  { animation-delay: 0.30s; }
+    .section:nth-child(7)  { animation-delay: 0.35s; }
+    .section:nth-child(8)  { animation-delay: 0.40s; }
+    .section:nth-child(9)  { animation-delay: 0.45s; }
+    .section:nth-child(10) { animation-delay: 0.50s; }
+    .section:nth-child(11) { animation-delay: 0.55s; }
+    .section:nth-child(12) { animation-delay: 0.60s; }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 1px;
       margin-bottom: 8px;
+      display: block;
     }
 
-    /* -- FOOTER -- */
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 1px;
+      color: var(--text);
+      margin-bottom: 16px;
+      line-height: 1.1;
+    }
+
+    .section p {
+      color: var(--text2);
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .section p:last-child { margin-bottom: 0; }
+
+    /* ── HIGHLIGHT BLOCK ── */
+    .highlight {
+      background: var(--accent-dim);
+      border: 1px solid rgba(232,255,71,0.15);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+      margin: 20px 0;
+    }
+
+    .highlight p {
+      color: var(--text);
+      font-weight: 500;
+      margin: 0;
+      font-size: 14px;
+    }
+
+    /* ── DATA LIST ── */
+    .data-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .data-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text2);
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .data-list li::before {
+      content: '→';
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ── WARN BLOCK ── */
+    .warn-block {
+      background: rgba(255,71,87,0.06);
+      border: 1px solid rgba(255,71,87,0.2);
+      border-left: 3px solid var(--accent2);
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+      margin: 20px 0;
+    }
+
+    .warn-block p {
+      color: var(--text2);
+      margin: 0;
+      font-size: 14px;
+    }
+
+    /* ── FOOTER ── */
     .site-footer {
       position: relative;
       z-index: 1;
       border-top: 1px solid var(--border);
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 60px 40px;
-      text-align: center;
-      color: var(--text2);
-      font-size: 13px;
+      padding: 32px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
     }
 
-    .back-link {
-      display: inline-block;
-      color: var(--accent);
-      text-decoration: none;
-      margin-bottom: 24px;
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      letter-spacing: 2px;
+      color: var(--muted2);
     }
 
-    .back-link:hover {
-      text-decoration: underline;
+    .footer-logo span { color: var(--muted); }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
     }
 
-    @media (max-width: 768px) {
+    .footer-links a {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .footer-links a:hover { color: var(--text); text-decoration: none; }
+
+    .footer-text {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar       { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--muted2); border-radius: 3px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 780px) {
       .layout {
-        padding: 40px 24px 60px;
+        grid-template-columns: 1fr;
+        padding: 40px 20px 80px;
+        gap: 40px;
       }
-
-      .site-header {
-        padding: 0 24px;
-      }
-
-      .hero {
-        padding: 60px 24px 40px;
-      }
-
-      .site-footer {
-        padding: 40px 24px;
-      }
+      .toc { position: static; }
+      .hero { padding: 60px 20px 40px; }
+      .site-header { padding: 0 20px; }
+      .site-footer { padding: 24px 20px; }
+      .header-badge { display: none; }
     }
   </style>
 </head>
 <body>
 
-<header class="site-header">
-  <div class="logo">GROWTH<span>OS</span></div>
-  <span class="header-badge">v1.0</span>
-</header>
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="logo">GROWTH<span>OS</span></div>
+    <nav class="header-legal-nav">
+      <a href="{{ url_for('auth.privacy_policy') }}" class="legal-nav-link">Privacy</a>
+      <a href="{{ url_for('auth.terms_of_use') }}" class="legal-nav-link current">Terms</a>
+      <a href="{{ url_for('auth.contact_us') }}" class="legal-nav-link">Contact</a>
+    </nav>
+    <span class="header-badge">LEGAL · TERMS OF USE</span>
+  </header>
 
-<section class="hero">
-  <div class="hero-eyebrow">Legal</div>
-  <h1 class="hero-title">Terms of <em>Use</em></h1>
-</section>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">Legal Document</div>
+    <h1 class="hero-title">TERMS<br><em>OF USE</em></h1>
+    <div class="hero-meta">
+      <div class="meta-item">
+        <span class="meta-label">Effective Date</span>
+        <span class="meta-value">1 January 2025</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Last Updated</span>
+        <span class="meta-value">April 2026</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Applies To</span>
+        <span class="meta-value">GrowthOS Platform</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Version</span>
+        <span class="meta-value">1.0</span>
+      </div>
+    </div>
+  </section>
 
-<div class="divider"></div>
+  <div class="divider"></div>
 
-<div class="layout">
-  <main class="content">
-    <h2>Acceptance of Terms</h2>
-    <p>By accessing and using the GrowthOS platform, you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to abide by the above, please do not use this service.</p>
+  <!-- MAIN LAYOUT -->
+  <div class="layout">
 
-    <h2>Use License</h2>
-    <p>Permission is granted to temporarily download one copy of the materials (information or software) on GrowthOS for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not:</p>
-    <ul>
-      <li>Modify or copy the materials</li>
-      <li>Use the materials for any commercial purpose or for any public display</li>
-      <li>Attempt to decompile or reverse engineer any software contained on the platform</li>
-      <li>Remove any copyright or other proprietary notations from the materials</li>
-      <li>Transfer the materials to another person or "mirror" the materials on any other server</li>
-    </ul>
+    <!-- TABLE OF CONTENTS -->
+    <nav class="toc">
+      <p class="toc-title">Contents</p>
+      <ul class="toc-list">
+        <li><a href="#agreement">1. Agreement to Terms</a></li>
+        <li><a href="#platform">2. About the Platform</a></li>
+        <li><a href="#accounts">3. Accounts & Access</a></li>
+        <li><a href="#acceptable-use">4. Acceptable Use</a></li>
+        <li><a href="#prohibited">5. Prohibited Activities</a></li>
+        <li><a href="#content">6. Your Content</a></li>
+        <li><a href="#ip">7. Intellectual Property</a></li>
+        <li><a href="#liability">8. Limitation of Liability</a></li>
+        <li><a href="#termination">9. Termination</a></li>
+        <li><a href="#changes">10. Changes to Terms</a></li>
+        <li><a href="#governing-law">11. Governing Law</a></li>
+        <li><a href="#contact">12. Contact</a></li>
+      </ul>
+    </nav>
 
-    <h2>Disclaimer</h2>
-    <p>The materials on GrowthOS are provided "as is". GrowthOS makes no warranties, expressed or implied, and hereby disclaims and negates all other warranties including, without limitation, implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights.</p>
+    <!-- CONTENT -->
+    <main class="content">
 
-    <h2>Limitations of Liability</h2>
-    <p>In no event shall GrowthOS or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on GrowthOS, even if GrowthOS or an authorized representative has been notified orally or in writing of the possibility of such damage.</p>
+      <!-- 1. AGREEMENT -->
+      <section class="section" id="agreement">
+        <span class="section-num">01</span>
+        <h2 class="section-title">Agreement to Terms</h2>
+        <p>By accessing or using GrowthOS ("the App", "the Platform", "we", "us", "our"), you agree to be bound by these Terms of Use. Please read them carefully before registering or using any feature of the platform.</p>
+        <p>If you do not agree to these terms, you must not use GrowthOS.</p>
+        <div class="highlight">
+          <p>These terms, together with our Privacy Policy, constitute the full agreement between you and GrowthOS. Using the platform implies your acceptance of both documents.</p>
+        </div>
+      </section>
 
-    <h2>Accuracy of Content</h2>
-    <p>The materials appearing on GrowthOS could include technical, typographical, or photographic errors. GrowthOS does not warrant that any of the materials on its platform are accurate, complete, or current. GrowthOS may make changes to the materials contained on the platform at any time without notice.</p>
+      <!-- 2. PLATFORM -->
+      <section class="section" id="platform">
+        <span class="section-num">02</span>
+        <h2 class="section-title">About the Platform</h2>
+        <p>GrowthOS is a personal discipline and self-improvement tracking platform. It allows registered users to log daily missions, social interactions, gym sessions, reading progress, habit scores, and personal notes.</p>
+        <p>The platform is operated for personal, non-commercial use. It is not a public social network, marketplace, or commercial service. Access is subject to admin approval and is not open to the general public.</p>
+      </section>
 
-    <h2>External Links</h2>
-    <p>GrowthOS has not reviewed all of the sites linked to its platform and is not responsible for the contents of any such linked site. The inclusion of any link does not imply endorsement by GrowthOS of the site. Use of any such linked website is at the user's own risk.</p>
+      <!-- 3. ACCOUNTS -->
+      <section class="section" id="accounts">
+        <span class="section-num">03</span>
+        <h2 class="section-title">Accounts & Access</h2>
+        <p>To use GrowthOS you must create an account with a valid username and email address. All new accounts require explicit administrator approval before access is granted.</p>
+        <ul class="data-list">
+          <li>You must provide accurate information when registering. Impersonation or false identity is not permitted.</li>
+          <li>You are responsible for maintaining the confidentiality of your login credentials.</li>
+          <li>You are responsible for all activity that occurs under your account.</li>
+          <li>You must notify an administrator immediately if you suspect unauthorised access to your account.</li>
+          <li>Each person may hold one account. Creating multiple accounts is prohibited.</li>
+        </ul>
+        <p>Administrators reserve the right to approve, reject, suspend, or permanently delete any account at their discretion.</p>
+      </section>
 
-    <h2>Modifications of Terms of Service</h2>
-    <p>GrowthOS may revise these terms of service for the platform at any time without notice. By using this platform, you are agreeing to be bound by the then current version of these terms of service.</p>
+      <!-- 4. ACCEPTABLE USE -->
+      <section class="section" id="acceptable-use">
+        <span class="section-num">04</span>
+        <h2 class="section-title">Acceptable Use</h2>
+        <p>GrowthOS is intended for personal self-improvement tracking. You agree to use the platform only for its intended purpose and in a manner consistent with these terms and all applicable laws.</p>
+        <ul class="data-list">
+          <li>Use the platform only for personal, non-commercial tracking and self-improvement purposes.</li>
+          <li>Enter only truthful data that reflects your own activities and progress.</li>
+          <li>Treat the platform and its data structures with care and respect.</li>
+          <li>Report any bugs, vulnerabilities, or unexpected behaviour to an administrator promptly.</li>
+        </ul>
+      </section>
 
-    <h2>Governing Law</h2>
-    <p>These terms of service and any separate agreements whereby we provide Services to you are governed by and construed in accordance with the laws of the jurisdiction in which the company is located.</p>
+      <!-- 5. PROHIBITED -->
+      <section class="section" id="prohibited">
+        <span class="section-num">05</span>
+        <h2 class="section-title">Prohibited Activities</h2>
+        <p>The following activities are strictly prohibited on GrowthOS:</p>
+        <ul class="data-list">
+          <li>Attempting to gain unauthorised access to other users' accounts, data, or the server.</li>
+          <li>Submitting malicious content, scripts, or code through any input field.</li>
+          <li>Attempting to reverse-engineer, scrape, or extract the platform's database or source code without permission.</li>
+          <li>Using automated tools, bots, or scripts to interact with the platform.</li>
+          <li>Intentionally corrupting or deleting data that does not belong to you.</li>
+          <li>Attempting to circumvent the admin approval system or authentication mechanisms.</li>
+          <li>Using the platform in any way that violates applicable law or regulation.</li>
+        </ul>
+        <div class="warn-block">
+          <p>Violation of these prohibitions may result in immediate account suspension and permanent removal from the platform without notice.</p>
+        </div>
+      </section>
 
-    <h2>Contact Information</h2>
-    <p>If you have any questions about these Terms of Use, please <a href="{{ url_for('auth.contact_us') }}">contact us</a>.</p>
-  </main>
-</div>
+      <!-- 6. YOUR CONTENT -->
+      <section class="section" id="content">
+        <span class="section-num">06</span>
+        <h2 class="section-title">Your Content</h2>
+        <p>All data you enter into GrowthOS — missions, logs, notes, session records — belongs to you. You retain full ownership of your personal data.</p>
+        <p>By entering data into the platform, you grant GrowthOS a limited, non-transferable licence to store and display that data to you through the platform's features. This licence does not extend to sharing, selling, or publishing your data to third parties.</p>
+        <p>You are solely responsible for the content you enter. Avoid storing sensitive information beyond what is necessary for personal tracking (e.g., do not store financial data, government IDs, or other sensitive personal identifiers).</p>
+      </section>
 
-<footer class="site-footer">
-  <a href="{{ url_for('auth.login') }}" class="back-link">? Back to Login</a>
-  <p>&copy; 2026 GrowthOS. All rights reserved.</p>
-</footer>
+      <!-- 7. IP -->
+      <section class="section" id="ip">
+        <span class="section-num">07</span>
+        <h2 class="section-title">Intellectual Property</h2>
+        <p>The GrowthOS name, logo, design, and underlying application code are the intellectual property of the platform's creator(s). All rights are reserved.</p>
+        <p>You may not copy, reproduce, distribute, or create derivative works based on GrowthOS's design or code without explicit written permission.</p>
+        <p>Your personal data — the content you enter — remains yours. The platform's structure, UI, and logic remain ours.</p>
+      </section>
+
+      <!-- 8. LIABILITY -->
+      <section class="section" id="liability">
+        <span class="section-num">08</span>
+        <h2 class="section-title">Limitation of Liability</h2>
+        <p>GrowthOS is provided "as is" without warranties of any kind, express or implied. We do not guarantee that the platform will be available at all times, free of errors, or that data will never be lost.</p>
+        <ul class="data-list">
+          <li>We are not liable for any loss of data resulting from technical failure, server issues, or database corruption.</li>
+          <li>We are not liable for any indirect, incidental, or consequential damages arising from your use of the platform.</li>
+          <li>We are not responsible for unauthorised access resulting from your failure to maintain secure credentials.</li>
+        </ul>
+        <p>Your use of GrowthOS is entirely at your own risk. We recommend keeping personal backups of important data where feasible.</p>
+      </section>
+
+      <!-- 9. TERMINATION -->
+      <section class="section" id="termination">
+        <span class="section-num">09</span>
+        <h2 class="section-title">Termination</h2>
+        <p>Your access to GrowthOS may be terminated at any time, by either party, with or without notice.</p>
+        <ul class="data-list">
+          <li>You may request account deletion at any time by contacting an administrator.</li>
+          <li>Administrators may suspend or permanently delete any account that violates these Terms of Use.</li>
+          <li>Upon account deletion, all associated data is permanently removed from the database. This action is irreversible.</li>
+        </ul>
+        <p>Termination does not affect provisions of these terms that by their nature should survive, including intellectual property rights and limitation of liability clauses.</p>
+      </section>
+
+      <!-- 10. CHANGES -->
+      <section class="section" id="changes">
+        <span class="section-num">10</span>
+        <h2 class="section-title">Changes to Terms</h2>
+        <p>We reserve the right to update these Terms of Use at any time. The "Last Updated" date at the top of this document will reflect the most recent revision.</p>
+        <p>For material changes, users will be notified via a message on the dashboard upon their next login. Continued use of GrowthOS after an update constitutes acceptance of the revised terms.</p>
+        <p>If you disagree with updated terms, you must stop using the platform and may request account deletion.</p>
+      </section>
+
+      <!-- 11. GOVERNING LAW -->
+      <section class="section" id="governing-law">
+        <span class="section-num">11</span>
+        <h2 class="section-title">Governing Law</h2>
+        <p>These Terms of Use are governed by and construed in accordance with applicable law in the jurisdiction where the platform is operated. Any disputes arising from your use of GrowthOS will be subject to the jurisdiction agreed upon between you and the platform administrator at the time of dispute.</p>
+        <p>If any provision of these terms is found to be unenforceable, the remaining provisions will continue in full effect.</p>
+      </section>
+
+      <!-- 12. CONTACT -->
+      <section class="section" id="contact">
+        <span class="section-num">12</span>
+        <h2 class="section-title">Contact</h2>
+        <p>If you have questions about these Terms of Use or wish to raise a concern, contact the platform administrator via the <a href="{{ url_for('auth.contact_us') }}">Contact Us</a> page.</p>
+        <p>For data rights and privacy questions, refer to the <a href="{{ url_for('auth.privacy_policy') }}">Privacy Policy</a>.</p>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-logo">GROWTH<span>OS</span></div>
+    <div class="footer-links">
+      <a href="{{ url_for('auth.privacy_policy') }}">Privacy Policy</a>
+      <a href="{{ url_for('auth.terms_of_use') }}">Terms of Use</a>
+      <a href="{{ url_for('auth.contact_us') }}">Contact Us</a>
+    </div>
+    <span class="footer-text">© 2025 GrowthOS · Terms of Use v1.0</span>
+  </footer>
+
+  <script>
+    const sections = document.querySelectorAll('.section');
+    const tocLinks = document.querySelectorAll('.toc-list a');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          tocLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+          });
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+
+    sections.forEach(s => observer.observe(s));
+  </script>
 
 </body>
 </html>

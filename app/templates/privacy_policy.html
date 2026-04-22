@@ -411,6 +411,34 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
+    /* ── LEGAL NAV ── */
+    .header-legal-nav {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .legal-nav-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border2);
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.5px;
+      transition: all 0.15s;
+    }
+
+    .legal-nav-link:hover { color: var(--text); border-color: var(--border2); text-decoration: none; }
+
+    .legal-nav-link.current {
+      background: var(--accent);
+      color: #000;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+
     /* ── SCROLLBAR ── */
     ::-webkit-scrollbar       { width: 5px; }
     ::-webkit-scrollbar-track { background: var(--bg); }
@@ -435,6 +463,11 @@
   <!-- HEADER -->
   <header class="site-header">
     <div class="logo">GROWTH<span>OS</span></div>
+    <nav class="header-legal-nav">
+      <a href="{{ url_for('auth.privacy_policy') }}" class="legal-nav-link current">Privacy</a>
+      <a href="{{ url_for('auth.terms_of_use') }}" class="legal-nav-link">Terms</a>
+      <a href="{{ url_for('auth.contact_us') }}" class="legal-nav-link">Contact</a>
+    </nav>
     <span class="header-badge">LEGAL · PRIVACY POLICY</span>
   </header>
 
